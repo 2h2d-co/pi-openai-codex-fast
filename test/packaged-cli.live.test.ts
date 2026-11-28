@@ -79,7 +79,6 @@ for (const { provider, serviceTier, modelId } of liveCases) {
         HOME: temporary,
         PI_CODING_AGENT_DIR: join(temporary, "agent"),
         PI_OFFLINE: "1",
-        PI_TELEMETRY: "0",
         PI_FAST_LIVE_API_KEY: token,
       };
       assert.equal(
