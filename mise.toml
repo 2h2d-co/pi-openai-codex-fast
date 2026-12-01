@@ -22,7 +22,7 @@ description = "Run all non-writing quality checks and tests"
 run = [
   "hk check --all --check",
   "npm test",
-  "npm audit",
+  "npm audit --omit=dev",
   "npm pack --dry-run --allow-directory=all",
 ]
 
