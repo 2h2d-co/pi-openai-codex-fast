@@ -1,4 +1,4 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["benchmarks/**/*.json", "benchmarks/**/*.md"]
+  "ignorePatterns": ["benchmarks/**/*.json", "benchmarks/**/*.md", "mise.toml"]
 }
