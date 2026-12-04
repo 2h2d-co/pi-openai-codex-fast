@@ -140,9 +140,8 @@ function untilAborted(promise: Promise<void>, signal: AbortSignal | undefined): 
       resolve();
     };
     signal.addEventListener("abort", done, { once: true });
-    promise.then(done, (error: unknown) => {
+    promise.then(done, (_error: unknown) => {
       // `refresh` records its own failures and never rejects.
-      void error;
       done();
     });
   });
@@ -223,9 +222,8 @@ export class CodexModelCatalog {
   }
 
   private refreshInBackground(account: CodexCatalogAccount): void {
-    this.refresh(account).catch((error: unknown) => {
+    this.refresh(account).catch((_error: unknown) => {
       // `refresh` records its own failures and never rejects.
-      void error;
     });
   }
 
@@ -279,9 +277,8 @@ export class CodexModelCatalog {
     try {
       const value: unknown = JSON.parse(readFileSync(file, "utf8"));
       return isRecord(value) && isRecord(value["accounts"]) ? { ...value["accounts"] } : {};
-    } catch (error) {
+    } catch (_error) {
       // A missing or unreadable file only means no catalog was kept.
-      void error;
       return {};
     }
   }
@@ -309,9 +306,8 @@ export class CodexModelCatalog {
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(temporary, `${JSON.stringify({ accounts }, null, 2)}\n`, { mode: 0o600 });
       renameSync(temporary, file);
-    } catch (error) {
+    } catch (_error) {
       // The in-memory catalog still serves this process when the file cannot be written.
-      void error;
       rmSync(temporary, { force: true });
     }
   }
