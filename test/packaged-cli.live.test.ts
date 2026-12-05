@@ -3,13 +3,14 @@ import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import test from "node:test";
+import test, { after } from "node:test";
 import { fileURLToPath } from "node:url";
 import { RpcClient } from "../node_modules/@earendil-works/pi-coding-agent/dist/modes/rpc/rpc-client.js";
 import manifest from "../package.json" with { type: "json" };
 import { CodexModelCatalog, extractAccountId } from "../model-catalog.ts";
 import { describeFailure, errorLog } from "./support/error-log.ts";
 import { archiveEntries, packageArchive } from "./support/package-archive.ts";
+import { UsageLedger } from "./support/usage-log.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const piVersion = manifest.devDependencies["@earendil-works/pi-coding-agent"];
@@ -24,6 +25,10 @@ const instructions = (marker: string) =>
 // OpenAI prices GPT-6.2 Ultrafast at 3 times Standard through February 28, 2027, Pacific time,
 // and at 6 times Standard from March 1, 2027.
 const GPT_6_2_ULTRAFAST_LIST_PRICE_FROM = Date.parse("2027-03-01T08:00:00Z");
+const liveUsage = new UsageLedger();
+after((context) => {
+  liveUsage.report(context);
+});
 const liveCases = [
   ...["gpt-6.2-sol", "gpt-6.2-astra"].map((modelId) => ({
     provider: "openai-codex-fast",
@@ -60,7 +65,18 @@ for (const { provider, serviceTier, modelId } of liveCases) {
         assert.ok(listed, `The live tests need a plan with ${serviceTier} on GPT-6.2 Sol.`);
       }
       const temporary = await mkdtemp(join(tmpdir(), "fast-cli-live-"));
-      t.after(() => rm(temporary, { recursive: true, force: true }));
+      const sessionFile = join(temporary, "session.jsonl");
+      let stopPi: () => Promise<void> = () => Promise.resolve();
+      // Pi stops first so that its session holds every response. Usage is read from the session
+      // before the session is removed, also when the test fails.
+      t.after(async () => {
+        try {
+          await stopPi();
+          await liveUsage.record(t, sessionFile);
+        } finally {
+          await rm(temporary, { recursive: true, force: true });
+        }
+      });
       // A supplied candidate is the release gate's exact archive; it never falls back to packing.
       const archive = await packageArchive(root, temporary, process.env["PI_PACKAGE_ARCHIVE"]);
       const files = archiveEntries(archive);
@@ -121,7 +137,7 @@ for (const { provider, serviceTier, modelId } of liveCases) {
           "--thinking",
           "medium",
           "--session",
-          join(temporary, "session.jsonl"),
+          sessionFile,
           "-e",
           join(temporary, "package"),
           "-e",
@@ -130,7 +146,7 @@ for (const { provider, serviceTier, modelId } of liveCases) {
       };
       const errors = errorLog(t);
       let client = new RpcClient(options);
-      t.after(async () => client.stop());
+      stopPi = () => client.stop();
       client.onEvent(errors.rpcEvent);
       await client.start();
       if (!listed) {

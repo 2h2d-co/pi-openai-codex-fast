@@ -135,6 +135,14 @@ The live test needs a Codex login whose plan includes Ultrafast for GPT-6.2 Sol.
 Tests use isolated configuration and synthetic prompts. The default test suite
 and CI skip it.
 
+Every live test reports its measured usage as a test diagnostic, also when it fails: requests and
+input, cache-write, cache-read, and output tokens per provider and model, with the cost Pi records
+for them. That covers every response in the test's Pi session. Responses carry the `openai-codex`
+provider, and their cost includes the Fast or Ultrafast multiplier. The model catalog request is
+not billed. The run ends with totals per model and the cost per provider. Pi prices the requests
+at its catalog rates. Pi's `openai-codex` OAuth login is not billed per token, so its figure is
+what the same requests would cost at API prices.
+
 - Archive: without `PI_PACKAGE_ARCHIVE`, the test packs the current worktree
   into a temporary directory. With `PI_PACKAGE_ARCHIVE`, it tests exactly that
   archive. A relative path resolves from the test process's working directory,
