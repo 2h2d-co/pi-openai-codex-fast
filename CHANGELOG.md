@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.0.34 - 2026-12-12
+
 ### Added
 
 - Expose `gpt-6.3-astra` as a fast model. OpenAI offers no Ultrafast for GPT-6.3 Astra, so `openai-codex-ultrafast` does not list it.
