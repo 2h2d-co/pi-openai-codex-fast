@@ -30,7 +30,7 @@ after((context) => {
   liveUsage.report(context);
 });
 const liveCases = [
-  ...["gpt-6.2-sol", "gpt-6.2-astra"].map((modelId) => ({
+  ...["gpt-6.2-sol", "gpt-6.3-astra"].map((modelId) => ({
     provider: "openai-codex-fast",
     serviceTier: "priority",
     modelId,

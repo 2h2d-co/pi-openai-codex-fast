@@ -46,6 +46,7 @@ const SPEED_PROVIDERS: readonly SpeedProvider[] = [
     api: "openai-codex-fast-responses",
     serviceTier: "priority",
     modelIds: new Set([
+      "gpt-6.3-astra",
       "gpt-6.2-sol",
       "gpt-6.2-astra",
       "gpt-6.1-sol",

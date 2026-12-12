@@ -36,7 +36,14 @@ const FAST_API = "openai-codex-fast-responses";
 const ULTRAFAST_PROVIDER = "openai-codex-ultrafast";
 const ULTRAFAST_API = "openai-codex-ultrafast-responses";
 const MODEL_ID = "gpt-5.6-sol";
-const BEHAVIOR_MODEL_IDS = [MODEL_ID, "gpt-6-sol", "gpt-6-luna", "gpt-6.1-sol", "gpt-6.2-sol"];
+const BEHAVIOR_MODEL_IDS = [
+  MODEL_ID,
+  "gpt-6-sol",
+  "gpt-6-luna",
+  "gpt-6.1-sol",
+  "gpt-6.2-sol",
+  "gpt-6.3-astra",
+];
 const ULTRAFAST_MODEL_IDS = ["gpt-6.2-sol", "gpt-6.2-astra", "gpt-6-astra", "gpt-6.1-sol"];
 // OpenAI prices GPT-6.2 Ultrafast at 3 times Standard through February 28, 2027, Pacific time,
 // and at 6 times Standard from March 1, 2027.
@@ -68,6 +75,7 @@ function costMultiplier(speed: SpeedCase, timestamp: number): number {
     : 6;
 }
 const FAST_MODEL_IDS = [
+  "gpt-6.3-astra",
   "gpt-6.2-sol",
   "gpt-6.2-astra",
   "gpt-6.1-sol",
@@ -157,6 +165,7 @@ type CatalogTiers = Record<string, readonly string[]>;
 
 // A Pro $500 catalog: Fast on every exposed model, and Ultrafast on the four Ultrafast models.
 const FULL_CATALOG: CatalogTiers = {
+  "gpt-6.3-astra": ["priority"],
   "gpt-6.2-sol": ["priority", "ultrafast"],
   "gpt-6.2-astra": ["priority", "ultrafast"],
   "gpt-6.1-sol": ["priority", "ultrafast"],
@@ -914,7 +923,7 @@ test("a new catalog ETag in a response refreshes the catalog", async (t) => {
   assert.equal(server.requests[1]?.body["service_tier"], "ultrafast");
 });
 
-for (const modelId of ["gpt-5.6-sol", "gpt-6-sol", "gpt-6-luna", "gpt-6.1-sol", "gpt-6.2-sol"]) {
+for (const modelId of BEHAVIOR_MODEL_IDS) {
   test(`${modelId} preserves transcript prompts and tool changes through the built-in Codex adapter`, async (t) => {
     const server = await startCodexServer(t, [{ events: textResponseEvents("ok") }]);
     let guidance = "Initial synthetic guidance";

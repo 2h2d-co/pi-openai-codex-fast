@@ -2,7 +2,7 @@
 
 Pi package that adds two providers backed by built-in `openai-codex`: `openai-codex-fast` sends `serviceTier: "priority"` (Fast), and `openai-codex-ultrafast` sends `serviceTier: "ultrafast"` (Ultrafast).
 
-Requires Pi `>=1.9.1 <1.10.0`.
+Requires Pi `>=1.10.0 <1.11.0`.
 
 **Pi's virtual models are not supported.** Pi's experimental virtual models,
 registered with `pi.registerVirtualModel()`, are not tested with this package.
@@ -14,6 +14,7 @@ Select an `openai-codex-fast` or `openai-codex-ultrafast` model directly.
 
 Currently exposed fast models:
 
+- `gpt-6.3-astra`
 - `gpt-6.2-sol`
 - `gpt-6.2-astra`
 - `gpt-6.1-sol`
@@ -124,13 +125,14 @@ affected.
 ### Live test
 
 Run `npm run test:live` to test the packed extension through the shipped Pi
-CLI with the existing Codex login. It exercises Fast and Ultrafast on `gpt-6.2-sol` and
-`gpt-6.2-astra` at medium reasoning effort. Each case first loads the account's model catalog.
-When the catalog lists the case's tier for the model, the case must pass its tier's requests and
-pricing, canonical tool history, prompt reload, session resume, a built-in file read, and the
-normal-tier control. Codex reports `default` as the tier of every response, so an Ultrafast case
-also requires Ultrafast to generate a long tool call at least 3 times as fast as Standard. When
-the catalog does not list the tier, the provider must refuse the prompt before sending a request.
+CLI with the existing Codex login. It exercises Fast on `gpt-6.2-sol` and `gpt-6.3-astra`
+and Ultrafast on `gpt-6.2-sol` and `gpt-6.2-astra`, at medium reasoning effort. Each case first
+loads the account's model catalog. When the catalog lists the case's tier for the model, the
+case must pass its tier's requests and pricing, canonical tool history, prompt reload, session
+resume, a built-in file read, and the normal-tier control. Codex reports `default` as the tier
+of every response, so an Ultrafast case also requires Ultrafast to generate a long tool call at
+least 3 times as fast as Standard. When the catalog does not list the tier, the provider must
+refuse the prompt before sending a request.
 The live test needs a Codex login whose plan includes Ultrafast for GPT-6.2 Sol.
 Tests use isolated configuration and synthetic prompts. The default test suite
 and CI skip it.
@@ -151,7 +153,7 @@ what the same requests would cost at API prices.
   the test; it never falls back to packing the worktree.
 - CLI: by default the test runs the repository's Pi development dependency.
   Set `PI_TEST_CLI_PATH` to another `cli.js` to test a different installation.
-  The peer range is `>=1.9.1 <1.10.0`, and the test asserts that the selected
+  The peer range is `>=1.10.0 <1.11.0`, and the test asserts that the selected
   CLI reports the version of the repository's Pi development dependency.
 - Runtime: `scripts/test-live.ts` reads the Codex bearer token through the
   repository Pi's `pi auth print-bearer-token` and passes it to the test

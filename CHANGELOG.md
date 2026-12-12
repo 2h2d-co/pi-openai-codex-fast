@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Expose `gpt-6.3-astra` as a fast model. OpenAI offers no Ultrafast for GPT-6.3 Astra, so `openai-codex-ultrafast` does not list it.
+
+### Changed
+
+- Require Pi `>=1.10.0 <1.11.0`.
+- Request the Codex model catalog as Codex CLI 0.177.3. The catalog lists GPT-6.3 Astra only for clients newer than 0.177.0.
+
 ## 0.0.33 - 2026-12-11
 
 ### Changed
