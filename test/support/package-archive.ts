@@ -36,8 +36,11 @@ export async function packageArchive(
       { cwd: root, encoding: "utf8" },
     ),
   );
-  assert.ok(Array.isArray(packed) && packed.length === 1, "npm pack must report one archive.");
-  const result: unknown = packed[0];
+  // npm 12 keys the result by package name.
+  assert.ok(typeof packed === "object" && packed !== null, "npm pack must report one archive.");
+  const results: unknown[] = Object.values(packed);
+  assert.equal(results.length, 1, "npm pack must report one archive.");
+  const result = results[0];
   assert.ok(
     typeof result === "object" &&
       result !== null &&
