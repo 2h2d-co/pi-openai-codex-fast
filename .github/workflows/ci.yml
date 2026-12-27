@@ -43,5 +43,11 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Test on Node.js 24
+        run: mise run test:node24
+
+      - name: Test on Node.js 22
+        run: mise run test:node22
+
       - name: Inspect package
         run: npm pack --dry-run --allow-directory=all
